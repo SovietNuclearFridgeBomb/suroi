@@ -451,7 +451,7 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
         layer: true,
         activeC4s: true,
         perks: true,
-        promotionalRole: true,
+     //   promotionalRole: true, ts isnt even used
      //   updatedPerks: true,
         teamID: true
     };
@@ -2543,7 +2543,6 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
 
         this.health = this.maxHealth;
         this.promotionalRole = roleDef;
-        this.dirty.promotionalRole = true;
         this.setDirty();
         this.updateMapIndicator();
     }

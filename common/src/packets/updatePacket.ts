@@ -7,6 +7,7 @@ import { Perks, type PerkDefinition } from "../definitions/items/perks";
 import { Scopes, type ScopeDefinition } from "../definitions/items/scopes";
 import { Loots, type WeaponDefinition } from "../definitions/loots";
 import { MapIndicatorDefinition, MapIndicators } from "../definitions/mapIndicators";
+import { PromotionalRoles, type PromotionalRoleDefinition } from "../definitions/promotionalRoles";
 import { MapPings, type MapPing, type PlayerPing } from "../definitions/mapPings";
 import { BaseBullet, type BulletOptions } from "../utils/baseBullet";
 import { type SDeepMutable } from "../utils/misc";
@@ -127,15 +128,17 @@ function serializePlayerData(
                 normalizedHealth,
                 downed,
                 disconnected,
-                colorIndex
+                colorIndex,
+                promotionalRole
             }) => {
                 strm.writeUint8(
-                    (downed ? 2 : 0) + (disconnected ? 1 : 0)
+                    (promotionalRole !== undefined ? 4 : 0) + (downed ? 2 : 0) + (disconnected ? 1 : 0)
                 )
                     .writeObjectId(id)
                     .writePosition(position ?? Vec(0, 0))
                     .writeFloat(normalizedHealth, 0, 1, 1)
                     .writeUint8(colorIndex);
+                if (promotionalRole !== undefined) PromotionalRoles.writeToStream(strm, promotionalRole)
             }
         );
     }
@@ -349,7 +352,8 @@ function deserializePlayerData(strm: SuroiByteStream): PlayerData {
                 normalizedHealth: strm.readFloat(0, 1, 1),
                 downed: (status & 2) !== 0,
                 disconnected: (status & 1) !== 0,
-                colorIndex: strm.readUint8()
+                colorIndex: strm.readUint8(),
+                promotionalRole: (status & 4) !== 0 ? PromotionalRoles.readFromStream(strm) : undefined
             };
         });
     }
@@ -550,6 +554,7 @@ export interface PlayerData {
         readonly downed: boolean
         readonly disconnected: boolean
         readonly colorIndex: number
+        readonly promotionalRole: PromotionalRoleDefinition | undefined
     }>
     highlightedPlayers?: Array<{
         readonly id: number

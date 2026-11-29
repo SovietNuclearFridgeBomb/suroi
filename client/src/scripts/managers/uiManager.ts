@@ -38,6 +38,7 @@ import { ScreenRecordManager } from "./screenRecordManager";
 import { SoundManager } from "./soundManager";
 import { pickRandomInArray } from "@common/utils/random";
 import { type PromotionalRoleData } from "@common/packets/promotionalRolePacket";
+import { type PromotionalRoleDefinition } from "@common/definitions/promotionalRoles";
 
 function safeRound(value: number): number {
     if (0 < value && value <= 1) return 1;
@@ -749,7 +750,8 @@ class UIManagerClass {
                     normalizedHealth: this.health / this.maxHealth,
                     downed: Game.activePlayer?.downed,
                     disconnected: false,
-                    position: undefined
+                    position: undefined,
+                    promotionalRole: null
                 },
                 ...teammates
             ].forEach((player, index) => {
@@ -780,6 +782,7 @@ class UIManagerClass {
                     downed: player.downed,
                     normalizedHealth: player.normalizedHealth,
                     position: player.position,
+                    promotionalRole: player.promotionalRole,
                     ...nameObj
                 });
                 _teammateDataCache.set(id, ele);
@@ -1294,6 +1297,7 @@ class UIManagerClass {
     gasMsgFadeTimeout: number | undefined;
     processPromotionalRolePacket(data: PromotionalRoleData) {
         const { role, promote, playerId, attackerId } = data
+
         let iconText: string = ""
         let icon
 
@@ -1326,10 +1330,18 @@ class UIManagerClass {
         
         // shhhhhhhhh hush tell no one i used gas message for promotion notif 👀
         
-        if (promote && playerId === Game.activePlayerID) {
+        if (promote && playerId === Game.activePlayerID && !Game.spectating) {
             this.ui.gasMsgInfo.text(translate("promotion_notif", { role: role.name })).css("color", "gold");
             clearTimeout(this.gasMsgFadeTimeout)
             UIManager.gasMsgFadeTimeout = setTimeout(() => this.ui.gasMsg.fadeOut(1000), 5000) as unknown as number;
+        }
+        
+        const teammateIndicator = this._teammateDataCache.get(playerId);
+        if (teammateIndicator) {
+            teammateIndicator.update({ promotionalRole: promote ? role : undefined })
+        } else if (playerId === Game.activePlayerID) { // check when game is solo mode since teammateIndicator fucking breaks
+            MapManager.indicator.setVisible((!role.indicator?.alive || Game.activePlayer?.downed) ?? false) 
+            // reminder to not remove this nullish op
         }
     }
 
@@ -1986,6 +1998,7 @@ interface UpdateDataType {
     readonly hasColor?: boolean | null
     readonly nameColor?: Color | null
     readonly badge?: BadgeDefinition | null
+    readonly promotionalRole?: PromotionalRoleDefinition | null
 }
 
 class TeammateIndicatorUI {
@@ -2045,6 +2058,9 @@ class TeammateIndicatorUI {
     private readonly _badge = new Wrapper<BadgeDefinition | undefined>(undefined);
     get badge(): BadgeDefinition | undefined { return this._badge.value; }
 
+    private readonly _promotionalRole = new Wrapper<PromotionalRoleDefinition | undefined>(undefined);
+    get promotionalRole(): PromotionalRoleDefinition | undefined { return this._promotionalRole.value; }
+
     constructor(data?: UpdateDataType) {
         this.container = $<HTMLDivElement>('<div class="teammate-container"></div>');
         this.svgContainer = $<SVGElement>('<svg class="teammate-health-indicator" width="48" height="48" xmlns="http://www.w3.org/2000/svg"></svg>');
@@ -2086,7 +2102,8 @@ class TeammateIndicatorUI {
                 "name",
                 "hasColor",
                 "nameColor",
-                "badge"
+                "badge",
+                "promotionalRole"
             ] as const).forEach(<K extends keyof UpdateDataType>(prop: K) => {
                 const value = data[prop];
                 if (prop in data && value !== null) {
@@ -2117,6 +2134,10 @@ class TeammateIndicatorUI {
         if (this._downed.dirty) {
             this.container.toggleClass("downed", this._downed.value === true);
 
+            recalcIndicatorFrame = true;
+        }
+
+        if (this._promotionalRole.dirty) {
             recalcIndicatorFrame = true;
         }
 
@@ -2162,7 +2183,11 @@ class TeammateIndicatorUI {
             if (this.teammateIndicator.attr("src") !== newSrc) {
                 this.teammateIndicator.attr("src", newSrc);
             }
-            indicator?.setFrame(frame);
+            if (!this.promotionalRole?.indicator?.alive || this._downed.value) {
+                indicator?.setFrame(frame).setVisible(true);
+            } else {
+                indicator?.setVisible(false)
+            };
         }
 
         if (this._colorIndex.dirty) {
@@ -2218,7 +2243,8 @@ class TeammateIndicatorUI {
             "name",
             "hasColor",
             "nameColor",
-            "badge"
+            "badge",
+            "promotionalRole"
         ] as const).forEach(<K extends keyof UpdateDataType>(prop: K) => {
             (this[`_${prop}`] as Wrapper<unknown>).markClean();
         });
