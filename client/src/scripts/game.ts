@@ -1030,7 +1030,7 @@ export const Game = new (class Game {
                             soundID = "throwable_switch";
                             break;
                         case DefinitionType.Perk:
-                            soundID = "pickup";
+                            soundID = "perk_pickup";
                             break;
                         default:
                             soundID = "pickup";

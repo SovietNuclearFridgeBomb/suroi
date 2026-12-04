@@ -146,6 +146,8 @@ Tablets:
   Use - hasanger
   Pickup - hasanger and 1092384
 
+Perk pickup - "Locking and Unlocking Door with Key" from Pixabay: https://pixabay.com/sound-effects/film-special-effects-locking-and-unlocking-door-with-key-546882/
+
 Helmet pickup - Katloo
 Vest pickup - "Cloth Flapping On A Clothesline Thickly" from Pixabay: https://pixabay.com/sound-effects/cloth-flapping-on-a-clothesline-thickly-6025/
 Backpack pickup - "backpack" from Pixabay: https://pixabay.com/sound-effects/backpack-34942/
