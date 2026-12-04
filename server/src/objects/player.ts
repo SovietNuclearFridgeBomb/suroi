@@ -632,7 +632,7 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
 
     readonly perks: PerkDefinition[] = [];
 
-    readonly perksDroppability: boolean[] = [];
+    readonly perkDroppabilities: boolean[] = [];
 
     promotionalRole: PromotionalRoleDefinition | undefined;
 
@@ -1980,7 +1980,7 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
 
         if (player.dirty.perks || forceInclude) {
             playerData.perks = player.perks;
-            playerData.perksDroppability = player.perksDroppability;
+            playerData.perkDroppabilities = player.perkDroppabilities;
         }
 
         // if (player.dirty.updatedPerks || forceInclude) {
@@ -2140,7 +2140,7 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
         if (this.perks.includes(perkDef)) return;
 
         this.perks.push(perkDef);
-        this.perksDroppability.push(droppable);
+        this.perkDroppabilities.push(droppable);
 
         if ("updateInterval" in perkDef) {
             (this.perkUpdateMap ??= new Map<PerkDefinition, number>()).set(perkDef, this.game.now);
@@ -2304,8 +2304,8 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
         this.dirty.perks = true;
     }
 
-    perkDroppabilityOf(perk: ReferenceTo<PerkDefinition>): boolean | undefined {
-        return this.perksDroppability[this.perks.indexOf(Perks.fromString(perk))];
+    perkDroppabilityOf(perk: ReifiableDef<PerkDefinition>): boolean | undefined {
+        return this.perkDroppabilities[this.perks.indexOf(Perks.reify(perk))];
     }
 
     hasPerk(perk: ReifiableDef<PerkDefinition>): boolean {
@@ -2316,7 +2316,7 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
         const perkDef = Perks.reify(perk);
         if (!this.perks.includes(perkDef)) return;
 
-        this.perksDroppability.splice(removeFrom(this.perks, perkDef), 1);
+        this.perkDroppabilities.splice(removeFrom(this.perks, perkDef), 1);
 
         if (this.hasPerk(PerkIds.Overdrive)) {
             this.removePerk(PerkIds.Overdrive);
@@ -2581,7 +2581,6 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
             this.game.mapIndicators.push(deadIndicator);
         }
         this.promotionalRole = undefined;
-        this.dirty.promotionalRole = true;
         // this.mapIndicator?.definitionDirty = true;
         this.mapIndicator = undefined;
         this.setDirty();
@@ -3403,9 +3402,9 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
 
         this.perks.forEach((perk, index) => {
             if (!this.hasPerk(PerkIds.Infected)) {
-                if (this.perksDroppability[index]) {
+                if (this.perkDroppabilities[index]) {
                     this.game.addLoot(perk, position, layer);
-                } else if (!this.perksDroppability[index] && perk.category === PerkCategories.Halloween) {
+                } else if (!this.perkDroppabilities[index] && perk.category === PerkCategories.Halloween) {
                     this.game.addLoot(PerkIds.PlumpkinGamble, position, layer);
                 }
             }

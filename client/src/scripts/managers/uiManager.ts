@@ -631,7 +631,7 @@ class UIManagerClass {
             items,
             activeC4s,
             perks,
-            perksDroppability,
+            perkDroppabilities = [],
            // updatedPerks,
             blockEmoting
         } = data;
@@ -865,6 +865,7 @@ class UIManagerClass {
         if (perks) {
             const oldPerks = Array.from(PerkManager.perks);
             PerkManager.perks = perks;
+            PerkManager.perkDroppabilities = perkDroppabilities;
             this.updatePerkQueue();
             for (let i = 0; i < GameConstants.player.maxPerks; i++) {
                 const newPerk = perks[i];
@@ -876,7 +877,7 @@ class UIManagerClass {
 
                 if (oldPerks[i] !== newPerk) {
                     // this.perkTimers?.delete(oldPerks[i]);
-                    this.updatePerkSlot(newPerk, i, perksDroppability[i]);
+                    this.updatePerkSlot(newPerk, i, perkDroppabilities[i]);
                     this.queuePerkAnim(newPerk);
                 }
             }
@@ -1237,6 +1238,8 @@ class UIManagerClass {
         if (!PerkManager.has(this.perkAnimActive)) this.skipPerkAnim() // skips the current perk anim if the perk is removed mid anim
     }
     queuePerkAnim(perkDef: PerkDefinition): void {
+        if (this._perkQueue.includes(perkDef)) return
+        if (perkDef === this.perkAnimActive) this.skipPerkAnim() // this meant to redo the animation for that perk in instances that a new perk added is animating
         const { killMsgModal, interactMsg } = this.ui;
         if (!Game.spectating) {
             clearTimeout(Game.inventoryMsgTimeout);
@@ -1281,16 +1284,14 @@ class UIManagerClass {
     }
     skipPerkAnim(): void{
         clearTimeout(this._currentQueueTimeout);
-        this.ui.inventoryMsg.stop(true, true);
+        this.ui.inventoryMsg.stop(true, true).fadeOut(0);
         this.perkAnimActive = undefined;
         this.cyclePerkAnim();
     }
     clearPerkAnim() {
-        if (this.perkAnimActive) {
-            clearTimeout(this._currentQueueTimeout);
-            this.ui.inventoryMsg.stop(true, true)
-            this.perkAnimActive = undefined;
-        }
+        if (this.perkAnimActive) this.ui.inventoryMsg.stop(true, true).fadeOut(0);
+        clearTimeout(this._currentQueueTimeout);
+        this.perkAnimActive = undefined;
         this._perkQueue = []
     }
     

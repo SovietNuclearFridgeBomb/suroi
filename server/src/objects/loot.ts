@@ -486,7 +486,7 @@ export class Loot<Def extends LootDefinition = LootDefinition> extends BaseGameO
             }
 
             case DefinitionType.Perk: {
-                const perkToRemove = player.perks.find((perk, index) => perk.category === definition.category && player.perksDroppability[index]);
+                const perkToRemove = player.perks.find((perk, index) => perk.category === definition.category && player.perkDroppabilities[index]);
 
                 if (perkToRemove !== undefined) {
                     createNewItem({ type: perkToRemove, count: 1 });

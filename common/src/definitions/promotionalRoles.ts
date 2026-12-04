@@ -37,7 +37,7 @@ export interface PromotionalRoleDefinition extends ObjectDefinition {
         promote?: string
         demote?: string
     },
-    readonly inventory?: {
+    readonly inventory?: { // reminder to remove this "healingItem" and "ammo" bs you should jus straight up be able to assign idString as property into that
         healingItem?: Record<ReferenceTo<HealingItemDefinition>, number>
         ammo?: Record<ReferenceTo<AmmoDefinition>, number>
         scope?: ReferenceTo<ScopeDefinition>[]
@@ -49,8 +49,14 @@ export interface PromotionalRoleDefinition extends ObjectDefinition {
     }
 }
 
+// quick helper functions
+
 const badgeId = (badge: string) => {
     return `bdg_${badge.toLowerCase().split(" ").join("_")}`
+}
+
+const skinId = (badge: string) => {
+    return badge.toLowerCase().replace(/'/g, "").replace(/ /g, "_")
 }
 
 export const PromotionalRoles = new ObjectDefinitions<PromotionalRoleDefinition>([

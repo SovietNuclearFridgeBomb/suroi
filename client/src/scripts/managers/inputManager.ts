@@ -20,7 +20,7 @@ import { type TranslationKeys } from "../utils/translations/typings";
 import { CameraManager } from "./cameraManager";
 import { SoundManager } from "./soundManager";
 import { UIManager } from "./uiManager";
-import { PerkIds } from "@common/definitions/items/perks";
+import { type PerkDefinition, PerkIds } from "@common/definitions/items/perks";
 import { PerkManager } from "./perkManager";
 
 class InputMapper {
@@ -223,8 +223,9 @@ class InputManagerClass {
             }
 
             if (
-                (item.defType === DefinitionType.Perk && PerkManager.has(PerkIds.Infected)) // locked perks?
-                || item.noDrop
+                (item.defType === DefinitionType.Perk 
+                    && (PerkManager.has(PerkIds.Infected) || !PerkManager.perkDroppabilityOf(item as PerkDefinition))) // locked perks?
+                || (item.defType !== DefinitionType.Perk && item.noDrop)
                 || Game.spectating
             ) return;
 
