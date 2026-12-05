@@ -451,8 +451,8 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
         layer: true,
         activeC4s: true,
         perks: true,
-     //   promotionalRole: true, ts isnt even used
-     //   updatedPerks: true,
+        //   promotionalRole: true, ts isnt even used
+        //   updatedPerks: true,
         teamID: true
     };
 
@@ -794,10 +794,10 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
     }
 
     giveGun(roleGun: ReferenceTo<GunDefinition> | {
-                  idString: ReferenceTo<GunDefinition>;
-                  preloadAmmo?: number;
-                  fillInv?: boolean;
-              },
+        idString: ReferenceTo<GunDefinition>;
+        preloadAmmo?: number;
+        fillInv?: boolean;
+    },
         slot?: number): void {
         let primaryItem: GunItem;
         let idString: ReferenceTo<GunDefinition>;
@@ -2626,7 +2626,7 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
                 this.mapIndicator = new MapIndicator(this.game, indicator, this.position);
                 this.game.mapIndicators.push(this.mapIndicator);
             }
-        } else if (this.mapIndicator){
+        } else if (this.mapIndicator) {
             this.mapIndicator.dead = true;
             this.mapIndicator = undefined;
         }
