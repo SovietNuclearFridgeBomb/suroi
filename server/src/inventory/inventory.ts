@@ -673,7 +673,7 @@ export class Inventory {
 
             case DefinitionType.Perk: {
                 const perkIndex = this.owner.perks.indexOf(definition);
-                if (!this.owner.hasPerk(definition) || this.owner.hasPerk(PerkIds.Infected) || !this.owner.perksDroppability[perkIndex]) return;
+                if (!this.owner.hasPerk(definition) || this.owner.hasPerk(PerkIds.Infected) || !this.owner.perkDroppabilities[perkIndex]) return;
                 this.owner.removePerk(definition);
                 this._dropItem(definition);
                 this.owner.dirty.perks = true;

@@ -1001,7 +1001,7 @@ export const Game = new (class Game {
             case PacketType.Pickup: {
                 const { message, item } = packet;
 
-                if (message !== undefined) {
+                if (message !== undefined && !UIManager.perkAnimActive) {
                     const { inventoryMsg } = UIManager.ui;
                     inventoryMsg.text(translate(this._inventoryMessageMap[message])).fadeOut(0).fadeIn(250);
 
@@ -1030,7 +1030,7 @@ export const Game = new (class Game {
                             soundID = "throwable_switch";
                             break;
                         case DefinitionType.Perk:
-                            soundID = "pickup";
+                            soundID = "perk_pickup";
                             break;
                         default:
                             soundID = "pickup";
@@ -1042,6 +1042,10 @@ export const Game = new (class Game {
                     console.warn("Unexpected PickupPacket with neither message nor item");
                 }
                 break;
+            }
+            case PacketType.PromotionalRole: {
+                UIManager.processPromotionalRolePacket(packet)
+                break
             }
         }
     }
