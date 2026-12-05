@@ -567,11 +567,14 @@ export class Inventory {
         const definition = Loots.reify(itemString);
         const { idString, defType } = definition;
 
-        if (!this.items.hasItem(idString)
-            && defType !== DefinitionType.Armor
-            && defType !== DefinitionType.Backpack
-            && defType !== DefinitionType.Perk
-        ) return;
+        if (
+            (
+                !this.items.hasItem(idString)
+                && defType !== DefinitionType.Armor
+                && defType !== DefinitionType.Backpack
+                && defType !== DefinitionType.Perk
+            )
+            || (defType !== DefinitionType.Perk && definition.noDrop)) return;
 
         switch (defType) {
             case DefinitionType.HealingItem:
