@@ -1298,7 +1298,6 @@ class UIManagerClass {
     gasMsgFadeTimeout: number | undefined;
     processPromotionalRolePacket(data: PromotionalRoleData) {
         const { role, promote, playerId, attackerId } = data
-
         let iconText: string = ""
         let icon
 
