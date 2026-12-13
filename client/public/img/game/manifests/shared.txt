@@ -52,6 +52,7 @@ public/img/game/loot/338lap.svg
 public/img/game/loot/545mm.svg
 public/img/game/loot/556mm.svg
 public/img/game/loot/762mm.svg
+public/img/game/loot/curadell.svg
 
 public/img/game/loot/basic_helmet.svg
 public/img/game/loot/basic_pack.svg
@@ -85,6 +86,7 @@ public/img/game/loot/loot_background_gun_556mm.svg
 public/img/game/loot/loot_background_gun_762mm.svg
 public/img/game/loot/loot_background_gun_9mm.svg
 public/img/game/loot/loot_background_gun_bb.svg
+public/img/game/loot/loot_background_gun_curadell.svg
 public/img/game/loot/loot_background_gun_firework_rocket.svg
 public/img/game/loot/loot_background_gun_icicle.svg
 public/img/game/loot/loot_background_gun_needle.svg
