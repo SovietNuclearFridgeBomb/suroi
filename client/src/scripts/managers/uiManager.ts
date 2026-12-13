@@ -1509,10 +1509,16 @@ class UIManagerClass {
             ? translate("kf_impact_of")
             : "";
         let weaponName: string | undefined;
-        const weapon = weaponPresent ? `${grenadeImpactKill}${(weaponName = translate(("translationString" in weaponUsed && "lootAndKillfeedTranslationString" in weaponUsed ? weaponUsed.translationString : weaponUsed.idString) as TranslationKeys)) === weaponUsed.idString ? weaponUsed.name : weaponName}` : "";
+        let weapon = weaponPresent ? `${grenadeImpactKill}${(weaponName = translate(("translationString" in weaponUsed && "lootAndKillfeedTranslationString" in weaponUsed ? weaponUsed.translationString : weaponUsed.idString) as TranslationKeys)) === weaponUsed.idString ? weaponUsed.name : weaponName}` : "";
 
         let victimText = this._getNameAndBadge(victimId);
-        const attackerText = this._getNameAndBadge(attackerId);
+        let attackerText = this._getNameAndBadge(attackerId);
+        // whether the kill was from a naturally-caused airstrike
+        const naturalAirstrike = attackerId === undefined && weaponUsed?.defType === DefinitionType.Explosion && weaponUsed.fromAirstrike
+        if (naturalAirstrike) {
+            attackerText = "Airstrike" // placeholder for later translated airstrike translate("kf_airstrike");
+            weapon = ""
+        } // for the love of god please dont break randomly
 
         const language = GameConsole.getBuiltInCVar("cv_language");
 
@@ -1541,7 +1547,7 @@ class UIManagerClass {
                     case DamageSources.Explosion: {
                         let event: string | undefined;
                         const suicide = attackerId === undefined;
-                        if (!suicide) {
+                        if (!suicide || naturalAirstrike) {
                             if (downed) {
                                 if (killed) event = translate("kf_finished_off");
                                 else event = translate("kf_knocked");
@@ -1733,7 +1739,7 @@ class UIManagerClass {
                 case DamageSources.Melee:
                 case DamageSources.Throwable:
                 case DamageSources.Explosion:
-                    messageInner = attackerId !== undefined
+                    messageInner = attackerId !== undefined || naturalAirstrike
                         ? translate("kf_kl_killed", { player: attackerText })
                         : translate("kf_kl_suicide");
                     break;
@@ -1778,7 +1784,7 @@ class UIManagerClass {
                 const suicide = attackerId === undefined;
                 let event: string | undefined;
                 if (activeId === victimId) {
-                    if (!suicide) {
+                    if (!suicide || naturalAirstrike) {
                         if (downed) {
                             if (killed) event = "km_finished_off_you";
                             else event = "km_knocked_you";
@@ -1804,7 +1810,7 @@ class UIManagerClass {
                         });
                     }
                 } else if (activeId === attackerId || activeId === creditedId || victimOnThisTeam) {
-                    if (!suicide) {
+                    if (!suicide || naturalAirstrike) {
                         if (downed) {
                             if (killed) event = translate("kf_finished_off");
                             else event = translate("kf_knocked");

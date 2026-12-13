@@ -394,6 +394,7 @@
 "frag_grenade_explosion": "Frag Grenade"
 "confetti_grenade_explosion": "Confetti Grenade"
 "pumpkin_explosion": "Pumpkin"
+"gravity_bomb_explosion": "an airstrike" // lowercase
 
 // Badges
 "bdg_developr": "Developr"
@@ -458,6 +459,7 @@
 "flare": "Flare"
 "proj_seed": "Seed"
 "sm56": "S.E.E.D"
+"gravity_bomb": "an airstrike"
 
 "dual_template": "Dual <gun>"
 

@@ -6,6 +6,7 @@ export interface ExplosionDefinition extends ObjectDefinition {
     readonly defType: DefinitionType.Explosion
     readonly damage: number
     readonly obstacleMultiplier: number
+    readonly fromAirstrike?: boolean
     readonly radius: {
         readonly min: number
         readonly max: number
@@ -605,6 +606,38 @@ export const Explosions = new ObjectDefinitions<ExplosionDefinition>([
             rangeVariance: 1
         },
         sound: "frag_grenade",
+        decal: "frag_explosion_decal"
+    },
+    {
+        idString: "gravity_bomb_explosion",
+        name: "Airstrike",
+        defType: DefinitionType.Explosion,
+        damage: 120,
+        obstacleMultiplier: 1.15,
+        fromAirstrike: true,
+        radius: {
+            min: 10,
+            max: 25
+        },
+        cameraShake: {
+            duration: 200,
+            intensity: 30
+        },
+        animation: {
+            duration: 1000,
+            tint: 0x91140b,
+            scale: 1.5
+        },
+        shrapnelCount: 10,
+        ballistics: {
+            shrapnel: true,
+            damage: 15,
+            obstacleMultiplier: 1,
+            speed: 0.08,
+            range: 20,
+            rangeVariance: 1
+        },
+        sound: "gravity_bomb",
         decal: "frag_explosion_decal"
     },
     {

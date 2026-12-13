@@ -12,6 +12,7 @@ import { type MeleeItem } from "../inventory/meleeItem";
 import { type ThrowableItem } from "../inventory/throwableItem";
 import { Decal } from "./decal";
 import { type GameObject } from "./gameObject";
+import { DamageSources } from "@common/packets/killPacket";
 
 export class Explosion {
     readonly definition: ExplosionDefinition;
@@ -20,8 +21,8 @@ export class Explosion {
         readonly game: Game,
         definition: ReifiableDef<ExplosionDefinition>,
         readonly position: Vector,
-        readonly source: GameObject,
         readonly layer: Layer,
+        readonly source?: GameObject,
         readonly weapon?: GunItem | MeleeItem | ThrowableItem,
         readonly damageMod = 1,
         readonly objectsToIgnore = new Set<GameObject>()
@@ -127,7 +128,7 @@ export class Explosion {
         for (let i = 0, count = definition.shrapnelCount; i < count; i++) {
             this.game.addBullet(
                 this,
-                this.source,
+                this.source!,
                 {
                     position: this.position,
                     rotation: randomRotation(),

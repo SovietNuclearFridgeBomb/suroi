@@ -1359,7 +1359,7 @@ export const Game = new (class Game {
         }
 
         for (const plane of updateData.planes ?? []) {
-            this.planes.add(new Plane(plane.position, plane.direction));
+            this.planes.add(new Plane(plane.planeType, plane.position, plane.direction));
         }
 
         for (const ping of updateData.mapPings ?? []) {

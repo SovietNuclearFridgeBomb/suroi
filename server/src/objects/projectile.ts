@@ -21,7 +21,7 @@ export interface ProjectileParams {
     readonly height: number
     readonly rotation?: number
     readonly layer: number
-    readonly owner: GameObject
+    readonly owner?: GameObject
     readonly source?: ThrowableItem
     readonly velocity: Vector
     readonly fuseTime?: number
@@ -42,7 +42,7 @@ export class Projectile extends BaseGameObject.derive(ObjectCategory.Projectile)
     tintIndex = 0;
     health: number;
 
-    owner: GameObject;
+    owner?: GameObject;
 
     override get position(): Vector { return this.hitbox.position; }
     override set position(pos: Vector) { this.hitbox.position = pos; }
@@ -77,7 +77,7 @@ export class Projectile extends BaseGameObject.derive(ObjectCategory.Projectile)
 
         this.owner = params.owner;
         this.source = params.source;
-        if (this.owner.isPlayer) {
+        if (this.owner?.isPlayer) {
             this.throwerTeamID = this.owner.teamID ?? 0;
             this.tintIndex = this.owner.colorIndex;
         }
@@ -204,7 +204,7 @@ export class Projectile extends BaseGameObject.derive(ObjectCategory.Projectile)
                 object.damage({ amount: damage, source: this.owner, weaponUsed: this.source });
 
                 // forcing a detonation seems to be broken, so we modify the fuse time
-                if (this.owner.isPlayer && this.owner.hasPerk(PerkIds.DemoExpert)) {
+                if (this.owner?.isPlayer && this.owner.hasPerk(PerkIds.DemoExpert)) {
                     this._fuseTime = -1;
                 }
             }
@@ -302,8 +302,8 @@ export class Projectile extends BaseGameObject.derive(ObjectCategory.Projectile)
             game.addExplosion(
                 explosion,
                 this.position,
-                this.owner,
                 this.layer,
+                this.owner,
                 this.source,
                 this.halloweenSkin ? PerkData[PerkIds.PlumpkinBomb].damageMod : 1,
                 this._obstaclesBelow
@@ -381,7 +381,7 @@ export class Projectile extends BaseGameObject.derive(ObjectCategory.Projectile)
         if (this.dead) return;
         this.dead = true;
 
-        if (this.owner.isPlayer) {
+        if (this.owner?.isPlayer) {
             this.owner.c4s.delete(this);
             this.owner.dirty.activeC4s = true;
         }

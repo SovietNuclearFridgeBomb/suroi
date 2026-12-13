@@ -434,6 +434,12 @@ export const Events = {
      * applied
      */
     airdrop_landed: makeEvent(),
+     /**
+     * Emitted when {@link Game.summonAirstrike()} is called.
+     * The position of the airstrike and its plane will have
+     * been decided, and it will have been scheduled.
+     */
+    airstrike_will_summon: makeEvent(),
 
     /**
      * Emitted when a game is created, near the end of
@@ -631,6 +637,16 @@ export interface EventDataMap {
         readonly position: Vector
     }
     readonly airdrop_landed: Airdrop
+    readonly airstrike_will_summon: {
+        /**
+         * This is the airstrike's location
+         */
+        readonly position: Vector
+        /**
+         * This is the airstrike's direction
+         */
+        readonly direction: Number
+    }
 
     readonly game_created: Game
     readonly game_tick: Game

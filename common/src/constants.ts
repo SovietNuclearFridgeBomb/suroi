@@ -89,6 +89,16 @@ export const GameConstants = {
         flyTime: 30000,
         damage: 300
     },
+    airstrike: {
+        flyTime: 3000,
+        planeCount: 5,
+        /**
+         * Bomb count _per plane_
+         */
+        bombCount: 15,
+        waitTime: 3000,
+        planeJitterRadius: 50,
+    },
     projectiles: {
         maxHeight: 5,
         gravity: 10,
@@ -137,6 +147,7 @@ export enum ZIndexes {
      * obstacles that should show on top of ceilings
      */
     ObstaclesLayer5,
+    AirstrikeBomb,
     Emotes,
     Gas
 }

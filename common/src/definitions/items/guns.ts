@@ -40,6 +40,7 @@ type BaseGunDefinition = InventoryItemDefinition & {
     readonly length: number
     readonly shootOnRelease?: boolean
     readonly summonAirdrop?: boolean
+    readonly summonAirstrike?: boolean
 
     readonly fists: {
         /**
@@ -3061,6 +3062,61 @@ export const Guns = new InventoryItemDefinitions<GunDefinition>(([
                 length: 1.4,
                 opacity: 0.15
             }
+        }
+    },
+    {
+        idString: "radio",
+        name: "Radio",
+        defType: DefinitionType.Gun,
+        tier: Tier.S,
+        summonAirstrike: true,
+        ammoType: "curadell",
+        ammoSpawnAmount: 2,
+        fireDelay: 500,
+        switchDelay: 250,
+        recoilMultiplier: 1,
+        recoilDuration: 0,
+        speedMultiplier: 1,
+        fireMode: FireMode.Single,
+        shotSpread: 7,
+        moveSpread: 14,
+        bulletOffset: 1.5,
+        length: 4.7,
+        fists: {
+            left: Vec(38, -35),
+            right: Vec(38, 35),
+            leftZIndex: 4,
+            rightZIndex: 4,
+            animationDuration: 100
+        },
+        image: { position: Vec(65, 35) },
+        casingParticles: [{
+            position: Vec(3.5, 1),
+            count: 2,
+            velocity: {
+                y: {
+                    min: 8,
+                    max: 15,
+                    randomSign: true
+                }
+            },
+            on: "reload"
+        }],
+        noMuzzleFlash: true,
+        capacity: 2,
+        reloadTime: 1.4,
+        ballistics: {
+            tracer: {
+                image: "radio_wave",
+                opacity: 0.8,
+                particle: true,
+                zIndex: Number.MAX_SAFE_INTEGER - 2
+            },
+            damage: 0,
+            obstacleMultiplier: 1,
+            speed: 0.01,
+            range: 50,
+            noCollision: true
         }
     },
     //

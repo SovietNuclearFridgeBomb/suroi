@@ -378,6 +378,14 @@ export class GunItem extends InventoryItemBase.derive(DefinitionType.Gun) {
         owner.recoil.time = owner.game.now + definition.recoilDuration;
         owner.recoil.multiplier = definition.recoilMultiplier;
 
+        /* if (definition.summonAirdrop) {
+            owner.game.summonAirdrop(owner.position);
+        } */
+
+        if (definition.summonAirstrike) {
+            owner.game.summonAirstrike(owner.position, owner.rotation, owner);
+        }
+
         if (!definition.infiniteAmmo) {
             --this.ammo;
         }

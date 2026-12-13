@@ -16,6 +16,11 @@ import { type SuroiByteStream } from "../utils/suroiByteStream";
 import { Vec, type Vector } from "../utils/vector";
 import { DataSplitTypes, getSplitTypeForCategory, Packet, PacketType } from "./packet";
 
+export enum PlaneType {
+    Airdrop,
+    Airstrike
+} // TODO put this somewhere else
+
 function serializePlayerData(
     strm: SuroiByteStream,
     {
@@ -613,6 +618,7 @@ export interface UpdateDataCommon {
     readonly deletedPlayers?: readonly number[]
     readonly aliveCount?: number
     readonly planes?: ReadonlyArray<{
+        readonly planeType: PlaneType
         readonly position: Vector
         readonly direction: number
     }>
@@ -796,6 +802,7 @@ export const UpdatePacket = new Packet<UpdateDataIn, UpdateDataOut>(PacketType.U
             strm.writeArray(
                 data.planes,
                 plane => {
+                    strm.writeUint8(plane.planeType);
                     strm.writeVector(
                         plane.position,
                         planeMinPos,
@@ -979,6 +986,7 @@ export const UpdatePacket = new Packet<UpdateDataIn, UpdateDataOut>(PacketType.U
 
         if ((flags & UpdateFlags.Planes) !== 0) {
             data.planes = stream.readArray(() => ({
+                planeType: stream.readUint8(),
                 position: stream.readVector(
                     planeMinPos,
                     planeMinPos,

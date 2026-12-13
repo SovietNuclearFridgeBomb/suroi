@@ -228,7 +228,7 @@ export class Obstacle extends BaseGameObject.derive(ObjectCategory.Obstacle) {
             if (definition.explosion !== undefined && source instanceof BaseGameObject) {
                 //                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                 // FIXME This is implying that obstacles won't explode if destroyed by non–game objects
-                this.game.addExplosion(definition.explosion, this.position, source, this.layer, weaponIsItem ? weaponUsed : (weaponUsed as Explosion)?.weapon);
+                this.game.addExplosion(definition.explosion, this.position, this.layer, source, weaponIsItem ? weaponUsed : (weaponUsed as Explosion)?.weapon);
                 //                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^
                 // FIXME this cast to Explosion is not ideal and could cause issues in future if weaponUsed isn't an explosion
             }
@@ -240,7 +240,7 @@ export class Obstacle extends BaseGameObject.derive(ObjectCategory.Obstacle) {
                     && definition.material === "pumpkin"
                 ) {
                     this.playMaterialDestroyedSound = false;
-                    this.game.addExplosion("pumpkin_explosion", this.position, source, this.layer);
+                    this.game.addExplosion("pumpkin_explosion", this.position, this.layer, source);
                 }
 
                 // Infection bar logic

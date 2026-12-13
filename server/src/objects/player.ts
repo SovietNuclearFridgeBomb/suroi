@@ -2156,7 +2156,7 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
         if (this.hasPerk(PerkIds.TacticalReload) && this.hasPerk(PerkIds.Butterfingers)) {
             this.removePerk(PerkIds.TacticalReload);
             this.removePerk(PerkIds.Butterfingers);
-            this.game.addExplosion("corrupted_explosion", this.position, this, this.layer);
+            this.game.addExplosion("corrupted_explosion", this.position, this.layer, this);
         }
 
         // ! evil starts here
@@ -3426,7 +3426,7 @@ export class Player extends BaseGameObject.derive(ObjectCategory.Player) {
             }
 
             if (disguiseDef.explosion) {
-                this.game.addExplosion(disguiseDef.explosion, this.position, this, this.layer);
+                this.game.addExplosion(disguiseDef.explosion, this.position, this.layer, this);
             }
         }
 

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="380.67746"
+   height="921.67749"
+   viewBox="0 0 100.72118 243.86024"
+   version="1.1"
+   id="svg1"
+   xml:space="preserve"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"><defs
+     id="defs1"><filter
+       style="color-interpolation-filters:sRGB"
+       id="filter5"
+       x="-0.039203136"
+       y="-0.015479538"
+       width="1.0784063"
+       height="1.0309591"><feGaussianBlur
+         stdDeviation="1.5256255"
+         id="feGaussianBlur5" /></filter></defs><path
+     id="path5"
+     style="fill:#141414;fill-opacity:0.752941;stroke:none;stroke-width:1.05834;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1;paint-order:markers fill stroke;filter:url(#filter5)"
+     d="M 16.890697,3.6611241 3.6614973,20.859087 30.913647,61.605031 9.4823473,90.444692 18.478197,104.73223 6.0427473,121.9302 18.478197,139.12816 9.4823473,153.4157 30.913647,182.25536 3.6614973,223.0013 16.890697,240.19927 97.059667,121.9302 Z" /></svg>

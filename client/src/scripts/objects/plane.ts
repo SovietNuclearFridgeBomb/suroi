@@ -7,8 +7,10 @@ import { SoundManager, type GameSound } from "../managers/soundManager";
 import { PIXI_SCALE } from "../utils/constants";
 import { SuroiSprite } from "../utils/pixi";
 import { BlurFilter } from "pixi.js";
+import { PlaneType } from "@common/packets/updatePacket";
 
 export class Plane {
+    readonly planeType: PlaneType
     readonly startPosition: Vector;
     readonly endPosition: Vector;
     readonly image: SuroiSprite;
@@ -18,7 +20,8 @@ export class Plane {
 
     static readonly maxDistanceSquared = (GameConstants.maxPosition * 2) ** 2;
 
-    constructor(startPosition: Vector, direction: number) {
+    constructor(planeType: PlaneType, startPosition: Vector, direction: number) {
+        this.planeType = planeType
         this.startPosition = startPosition;
 
         this.endPosition = Vec.add(
@@ -26,19 +29,19 @@ export class Plane {
             Vec.fromPolar(direction, GameConstants.maxPosition * 2)
         );
 
-        this.image = new SuroiSprite("airdrop_plane")
+        this.image = new SuroiSprite(planeType === PlaneType.Airstrike ? "airdrop_plane" : "airdrop_plane")
             .setZIndex(Number.MAX_SAFE_INTEGER - 2) // todo: better logic for this lol
             .setRotation(direction)
             .setScale(4);
 
         // awful temporary fix to blur airdrop plane in winter mode
         // (blurring the image breaks it)
-        if (Game.modeName === "winter") {
+        if (Game.modeName === "winter" && planeType === PlaneType.Airdrop) {
             this.image.filters = [new BlurFilter({ strength: 12 })];
         }
 
         this.sound = SoundManager.play(
-            "airdrop_plane",
+            planeType === PlaneType.Airstrike ? "airstrike_plane" : "airdrop_plane",
             {
                 position: startPosition,
                 falloff: 0.5,
@@ -49,13 +52,13 @@ export class Plane {
         );
 
         CameraManager.addObject(this.image);
-    }
+    } // TODO move everything plane related in constants to a separate definition file yeah
 
     update(): void {
         const position = this.sound.position = Vec.lerp(
             this.startPosition,
             this.endPosition,
-            (Date.now() - this.startTime) / (GameConstants.airdrop.flyTime * 2)
+            (Date.now() - this.startTime) / ((this.planeType === PlaneType.Airstrike ? GameConstants.airstrike.flyTime : GameConstants.airdrop.flyTime) * 2)
         );
 
         this.image.setVPos(Vec.scale(position, PIXI_SCALE));

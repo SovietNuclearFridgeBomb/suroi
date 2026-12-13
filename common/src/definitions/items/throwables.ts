@@ -199,6 +199,46 @@ export const Throwables = new InventoryItemDefinitions<ThrowableDefinition>([
         }
     },
     {
+        idString: "gravity_bomb",
+        name: "Gravity Bomb",
+        defType: DefinitionType.Throwable,
+        tier: Tier.S,
+        cookable: false,
+        noSwap: true,
+        noSkin: true,
+        fuseTime: 2,
+        cookTime: 0,
+        throwTime: 0,
+        speedMultiplier: 1,
+        cookSpeedMultiplier: 0.7,
+        hitboxRadius: 1,
+        fireDelay: 0,
+        physics: {
+            maxThrowDistance: 128,
+            initialZVelocity: 0,
+            initialAngularVelocity: 10,
+            initialHeight: 5
+        },
+        image: {
+            position: Vec(60, 43),
+            zIndex: 5,
+        },
+        detonation: {
+            explosion: "gravity_bomb_explosion"
+        },
+        animation: {
+            liveImage: "proj_frag",
+            cook: {
+                leftFist: Vec(2.5, 0),
+                rightFist: Vec(-0.5, 2.15)
+            },
+            throw: {
+                leftFist: Vec(1.9, -1.75),
+                rightFist: Vec(4, 2.15)
+            }
+        }
+    },
+    {
         idString: "smoke_grenade",
         name: "Smoke Grenade",
         defType: DefinitionType.Throwable,

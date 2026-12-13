@@ -13,7 +13,7 @@ import { JoinedPacket } from "@common/packets/joinedPacket";
 import { DamageSources } from "@common/packets/killPacket";
 import { PacketDataIn, PacketType } from "@common/packets/packet";
 import { PacketStream } from "@common/packets/packetStream";
-import { MapIndicatorSerialization, type PingSerialization } from "@common/packets/updatePacket";
+import { MapIndicatorSerialization, type PingSerialization, PlaneType } from "@common/packets/updatePacket";
 import { CircleHitbox, type Hitbox } from "@common/utils/hitbox";
 import { ColorStyles, Logger, styleText } from "@common/utils/logging";
 import { Angle, Geometry, Numeric, Statistics } from "@common/utils/math";
@@ -51,6 +51,7 @@ import { IDAllocator } from "./utils/idAllocator";
 import { Cache, getAllLoots, getSpawnableLoots, ItemRegistry } from "./utils/lootHelpers";
 import { cleanUsername, modeFromMap } from "./utils/misc";
 import { MapIndicator } from "./objects/mapIndicator";
+import { Throwables } from "@common/definitions/items/throwables";
 
 export class Game implements GameData {
     public readonly id: number;
@@ -149,6 +150,7 @@ export class Game implements GameData {
      * All planes this tick
      */
     readonly planes: Array<{
+        readonly planeType: PlaneType
         readonly position: Vector
         readonly direction: number
     }> = [];
@@ -367,8 +369,8 @@ export class Game implements GameData {
                         this.addExplosion(
                             onHitExplosion,
                             bullet.position,
-                            bullet.shooter,
                             bullet.layer,
+                            bullet.shooter,
                             bullet.sourceGun instanceof GunItem ? bullet.sourceGun : undefined
                         );
                     }
@@ -1091,13 +1093,13 @@ export class Game implements GameData {
     addExplosion(
         type: ReifiableDef<ExplosionDefinition>,
         position: Vector,
-        source: GameObject,
         layer: Layer,
+        source?: GameObject,
         weapon?: GunItem | MeleeItem | ThrowableItem,
         damageMod = 1,
         objectsToIgnore?: Set<GameObject>
     ): Explosion {
-        const explosion = new Explosion(this, type, position, source, layer, weapon, damageMod, objectsToIgnore);
+        const explosion = new Explosion(this, type, position, layer, source, weapon, damageMod, objectsToIgnore);
         this.explosions.push(explosion);
         return explosion;
     }
@@ -1337,7 +1339,7 @@ export class Game implements GameData {
 
         this.airdrops.push(airdrop);
 
-        this.planes.push({ position: planePos, direction });
+        this.planes.push({ planeType: PlaneType.Airdrop, position: planePos, direction });
 
         this.addTimeout(() => {
             const parachute = new Parachute(this, position, airdrop);
@@ -1349,6 +1351,55 @@ export class Game implements GameData {
         }, GameConstants.airdrop.flyTime);
 
         this.pluginManager.emit("airdrop_did_summon", { airdrop, position });
+    }
+
+    // tempted to use randomPointInsideCircle but its so concentrated in the middle 😥
+    private _randomJitter = (vector: Vector, radius: number): Vector => Vec.add(vector, Vec.fromPolar(randomRotation(), Math.sqrt(Math.random()) * radius))
+
+    summonBombstrike(strikePosition: Vector, direction: number, owner?: GameObject): void {
+        const definition = Throwables.fromString("gravity_bomb")
+        const spawnBomb = (position: Vector): void => {this.addProjectile({
+            definition,
+            position: this._randomJitter(position, 30),
+            layer: 0,
+            owner,
+            velocity: this._randomJitter(Vec.fromPolar(direction, 30), 10),
+            height: definition.physics.initialHeight,
+        })};
+        const spawnInterval = 10
+        const offset = Vec.fromPolar(direction, (GameConstants.maxPosition * 2) * spawnInterval / GameConstants.airstrike.flyTime)
+        for (let nthBomb = 0; nthBomb < GameConstants.airstrike.bombCount; nthBomb++) {
+            this.addTimeout(() => {
+                spawnBomb(Vec.add(strikePosition, Vec.scale(offset, nthBomb)))
+            }, nthBomb * spawnInterval)
+        }
+    }
+
+    summonAirstrike(position: Vector, direction?: number, owner?: GameObject): void {
+        direction ??= randomRotation()
+        if (this.pluginManager.emit("airstrike_will_summon", { position, direction })) return;
+
+        this.mapPings.push({
+                definition: MapPings.fromString<MapPing>("airdrop_ping"),
+                position
+        });
+
+        const spawnInterval = 800 // (ms) how much time between 2 consecutive planes ts should be moved to constants ong
+
+        this.addTimeout(() => {
+            for (let nthPlane = 0; nthPlane < GameConstants.airstrike.planeCount; nthPlane++) {
+                const posJittered = this._randomJitter(position, GameConstants.airstrike.planeJitterRadius)
+                const planePos = Vec.add(
+                    posJittered,
+                    Vec.fromPolar(direction, -GameConstants.maxPosition)
+                );
+                this.addTimeout(() => {
+                    this.planes.push({ planeType: PlaneType.Airstrike, position: planePos, direction });
+                    this.addTimeout(() => {this.summonBombstrike(posJittered, direction, owner)}, GameConstants.airstrike.flyTime + 60)
+                    // + 60 offset cuz it looks better that way
+                }, nthPlane * spawnInterval)
+            }
+        }, GameConstants.airstrike.waitTime);
     }
 }
 
