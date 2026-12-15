@@ -55,6 +55,17 @@ const playerPing = (idString: string, ignoreExpiration = false): PlayerPing => (
 
 export const MapPings = new ObjectDefinitions<MapPingDefinition>([
     gamePing("airdrop_ping", 0x00ffff, true),
+    {
+        idString: "airstrike_ping",
+        name: "airstrike_ping",
+        defType: DefinitionType.MapPing,
+        showInGame: true,
+        ignoreExpiration: true,
+        lifetime: 10,
+        isPlayerPing: false,
+        color: 0xff991c,
+        sound: "airstrike_ping"
+    },
     gamePing("unlock_ping", 0xff0000, true),
     playerPing("arrow_ping", true),
     playerPing("gift_ping"),

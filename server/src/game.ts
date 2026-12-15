@@ -1380,7 +1380,7 @@ export class Game implements GameData {
         if (this.pluginManager.emit("airstrike_will_summon", { position, direction })) return;
 
         this.mapPings.push({
-                definition: MapPings.fromString<MapPing>("airdrop_ping"),
+                definition: MapPings.fromString<MapPing>("airstrike_ping"),
                 position
         });
 

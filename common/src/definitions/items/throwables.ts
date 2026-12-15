@@ -206,7 +206,7 @@ export const Throwables = new InventoryItemDefinitions<ThrowableDefinition>([
         cookable: false,
         noSwap: true,
         noSkin: true,
-        fuseTime: 2,
+        fuseTime: 1000,
         cookTime: 0,
         throwTime: 0,
         speedMultiplier: 1,

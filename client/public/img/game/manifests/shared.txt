@@ -30,6 +30,7 @@ public/img/game/equipment/tactical_pack_world.svg
 public/img/game/equipment/vest_world.svg
 
 public/img/game/indicators/airdrop_ping.svg
+public/img/game/indicators/airstrike_ping.svg
 public/img/game/indicators/arrow_ping.svg
 public/img/game/indicators/gift_ping.svg
 public/img/game/indicators/heal_ping.svg
