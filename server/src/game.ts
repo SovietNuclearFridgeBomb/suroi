@@ -1353,25 +1353,56 @@ export class Game implements GameData {
         this.pluginManager.emit("airdrop_did_summon", { airdrop, position });
     }
 
-    // tempted to use randomPointInsideCircle but its so concentrated in the middle 😥
-    private _randomJitter = (vector: Vector, radius: number): Vector => Vec.add(vector, Vec.fromPolar(randomRotation(), Math.sqrt(Math.random()) * radius))
-
     summonBombstrike(strikePosition: Vector, direction: number, owner?: GameObject): void {
         const definition = Throwables.fromString("gravity_bomb")
+
         const spawnBomb = (position: Vector): void => {this.addProjectile({
             definition,
-            position: this._randomJitter(position, 30),
-            layer: 0,
+            position,
+            layer: Layer.Ground,
             owner,
-            velocity: this._randomJitter(Vec.fromPolar(direction, 30), 10),
+            velocity: randomPointInsideCircle(Vec.fromPolar(direction, 30), 10),
             height: definition.physics.initialHeight,
         })};
+
+        const spawnable = (bombHitbox: Hitbox): boolean => { // thanks airdrop for the logic 😍😎😎😎
+            let heckYeah = true
+            for (const object of this.grid.intersectsHitbox(bombHitbox, Layer.Ground)) {
+                let hitbox: Hitbox
+                if (
+                    object.isObstacle
+                    && !object.dead
+                    && object.definition.indestructible
+                    && ((hitbox = object.spawnHitbox.clone()).scale(1.25), hitbox.collidesWith(bombHitbox))
+                ) {
+                    heckYeah = false
+                    break
+                }
+            }
+            // second loop, buildings
+            for (const object of this.grid.intersectsHitbox(bombHitbox, Layer.Ground)) {
+                let hitbox: Hitbox
+                if (
+                    (object.isBuilding
+                        && object.scopeHitbox
+                        && (object.definition.wallsToDestroy === undefined || object.definition.hasDamagedCeiling))
+                        && ((hitbox = object.scopeHitbox.clone()).scale(1.25), hitbox.collidesWith(bombHitbox))
+                ) {
+                    heckYeah = false
+                    break
+                }
+            }
+            return heckYeah
+        }
+
         const spawnInterval = 10
         const offset = Vec.fromPolar(direction, (GameConstants.maxPosition * 2) * spawnInterval / GameConstants.airstrike.flyTime)
+
         for (let nthBomb = 0; nthBomb < GameConstants.airstrike.bombCount; nthBomb++) {
-            this.addTimeout(() => {
-                spawnBomb(Vec.add(strikePosition, Vec.scale(offset, nthBomb)))
-            }, nthBomb * spawnInterval)
+            const spawnPos = randomPointInsideCircle(Vec.add(strikePosition, Vec.scale(offset, nthBomb)), 30)
+            const bombHitbox = new CircleHitbox(definition.hitboxRadius, spawnPos)
+            if (!spawnable(bombHitbox)) continue
+            this.addTimeout(() => { spawnBomb(spawnPos) }, nthBomb * spawnInterval)
         }
     }
 
@@ -1388,7 +1419,7 @@ export class Game implements GameData {
 
         this.addTimeout(() => {
             for (let nthPlane = 0; nthPlane < GameConstants.airstrike.planeCount; nthPlane++) {
-                const posJittered = this._randomJitter(position, GameConstants.airstrike.planeJitterRadius)
+                const posJittered = randomPointInsideCircle(position, GameConstants.airstrike.planeJitterRadius)
                 const planePos = Vec.add(
                     posJittered,
                     Vec.fromPolar(direction, -GameConstants.maxPosition)
