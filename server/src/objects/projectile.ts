@@ -204,6 +204,7 @@ export class Projectile extends BaseGameObject.derive(ObjectCategory.Projectile)
                 object.damage({ amount: damage, source: this.owner, weaponUsed: this.source });
 
                 // forcing a detonation seems to be broken, so we modify the fuse time
+                // cuz you call _detonation at the very start of the update brah
                 if (this.owner?.isPlayer && this.owner.hasPerk(PerkIds.DemoExpert)) {
                     this._fuseTime = -1;
                 }
@@ -236,7 +237,8 @@ export class Projectile extends BaseGameObject.derive(ObjectCategory.Projectile)
 
         const lastHeight = this._height;
         if (this._height === 0 || sittingOnObstacle) {
-            this._height = height;
+            if (this.definition.detonateOnContact) this._fuseTime = -1;
+            else this._height = height
         } else {
             if (this._height > 0) {
                 this._velocityZ -= GameConstants.projectiles.gravity * dt;

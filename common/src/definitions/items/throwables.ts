@@ -34,6 +34,12 @@ export type ThrowableDefinition = InventoryItemDefinition & {
     readonly noSkin?: boolean
     readonly cookSpeedMultiplier: number
 
+
+    /**
+     * For airstrike bombs that explode on contact with the ground or the _top_ of an object
+     */
+    readonly detonateOnContact?: boolean
+
     readonly physics: {
         readonly maxThrowDistance: number
         readonly initialZVelocity: number
@@ -213,6 +219,7 @@ export const Throwables = new InventoryItemDefinitions<ThrowableDefinition>([
         cookSpeedMultiplier: 0.7,
         hitboxRadius: 1,
         fireDelay: 0,
+        detonateOnContact: true,
         physics: {
             maxThrowDistance: 128,
             initialZVelocity: 0,
