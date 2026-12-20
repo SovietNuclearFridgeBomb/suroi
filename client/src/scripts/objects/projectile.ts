@@ -187,7 +187,8 @@ export class Projectile extends GameObject.derive(ObjectCategory.Projectile) {
             }));
         }
 
-        if (this.onFloor !== onFloorOld) {
+        if (this.definition.fromAirstrike) this.container.zIndex = ZIndexes.AirstrikeBomb;
+        else if (this.onFloor !== onFloorOld) {
             this.container.zIndex = this.onFloor ? ZIndexes.GroundedThrowables : ZIndexes.AirborneThrowables;
         }
     }

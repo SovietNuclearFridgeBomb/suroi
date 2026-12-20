@@ -37,8 +37,9 @@ export type ThrowableDefinition = InventoryItemDefinition & {
 
     /**
      * For airstrike bombs that explode on contact with the ground or the _top_ of an object
+     * and this will make the bombs render over most objects just like airborne bombs
      */
-    readonly detonateOnContact?: boolean
+    readonly fromAirstrike?: boolean
 
     readonly physics: {
         readonly maxThrowDistance: number
@@ -219,7 +220,7 @@ export const Throwables = new InventoryItemDefinitions<ThrowableDefinition>([
         cookSpeedMultiplier: 0.7,
         hitboxRadius: 1,
         fireDelay: 0,
-        detonateOnContact: true,
+        fromAirstrike: true,
         physics: {
             maxThrowDistance: 128,
             initialZVelocity: 0,
